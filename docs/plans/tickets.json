@@ -1,0 +1,626 @@
+{
+  "project": {
+    "name": "Happity Class Listings",
+    "description": "Mobile-first class listings page for parents/carers, with filtering and sorting. Built with Ruby on Rails 7.2, Hotwire, and vanilla CSS.",
+    "created": "2025-02-10",
+    "packageManager": "bundler",
+    "statusLegend": {
+      "backlog": "Not yet started",
+      "todo": "Ready to pick up",
+      "in_progress": "Currently being worked on",
+      "done": "Complete and verified"
+    },
+    "lastStatusUpdate": "2025-02-10"
+  },
+  "phases": [
+    {
+      "id": "phase-0",
+      "name": "Project Setup",
+      "description": "Initialize the Rails application with appropriate configuration, dependencies, and base styling.",
+      "epics": [
+        {
+          "id": "epic-0.1",
+          "name": "Rails Application Initialization",
+          "tickets": [
+            {
+              "id": "0.1.1",
+              "status": "todo",
+              "title": "Initialize Rails 7.2 application with minimal configuration",
+              "description": "Create a new Rails 7.2 app inside the poppy directory using appropriate --skip flags to exclude unused components (Action Mailer, Action Mailbox, Action Text, Active Job, Active Storage, Action Cable, jbuilder). Keep importmaps for JS. This demonstrates intentional tool selection — we know what each Rails component does and only include what we need.",
+              "technicalStrategy": "Run `rails new . --skip-action-mailer --skip-action-mailbox --skip-action-text --skip-active-job --skip-active-storage --skip-action-cable --skip-jbuilder` from the poppy directory. The dot creates the app in-place. Ensure .ruby-version is set to 3.3.x for rbenv. Add rspec-rails to the Gemfile and run `rails generate rspec:install`.",
+              "stack": [
+                "Ruby 3.3",
+                "Rails 7.2",
+                "RSpec",
+                "Importmaps",
+                "SQLite"
+              ],
+              "acceptanceCriteria": [
+                "Rails app boots with `bin/rails server`",
+                "No unnecessary gems in Gemfile (mailer, cable, etc. removed)",
+                ".ruby-version file present for rbenv",
+                "RSpec configured and `bundle exec rspec` runs",
+                "Root route configured"
+              ],
+              "dependencies": [],
+              "estimatedCredits": null,
+              "comments": [
+                {
+                  "text": "Decision: Rails 7.2 over 8.0 — more mature, better documented, every StackOverflow answer applies. Rails 8 has Propshaft differences that could cost time.",
+                  "author": "architect",
+                  "date": "2025-02-10"
+                },
+                {
+                  "text": "Decision: No database migrations needed. We use ActiveModel::Model for the class data since it comes from a JSON feed. SQLite stays as default but won't be used for class data.",
+                  "author": "architect",
+                  "date": "2025-02-10"
+                }
+              ]
+            },
+            {
+              "id": "0.1.2",
+              "status": "todo",
+              "title": "Configure brand design tokens and base CSS",
+              "description": "Set up CSS custom properties (design tokens) for the 4 Happity brand colours, a spacing scale, and typography. Create a minimal    CSS reset. Mobile-first base styles. No CSS framework — vanilla CSS demonstrates genuine frontend skill and is appropriate for this scope.",
+              "technicalStrategy": "Create CSS custom properties in application.css: --color-dark-purple (#64358C), --color-primary (#532494), --color-red       (#E02985), --color-secondary (#F72585). Add spacing scale (xs through xl), border-radius token, box-shadow token. Minimal reset (box-sizing: border-box,         margin: 0). Set viewport meta tag in layout.",
+              "stack": [
+                "CSS Custom Properties",
+                "Mobile-first CSS"
+              ],
+              "acceptanceCriteria": [
+                "All 4 brand colours defined as CSS custom properties",
+                "Viewport meta tag set in application layout",
+                "Base typography established with system font stack",
+                "Colour contrast meets WCAG AA for text usage"
+              ],
+              "dependencies": [
+                "0.1.1"
+              ],
+              "estimatedCredits": null,
+              "comments": [
+                {
+                  "text": "Decision: Vanilla CSS over Tailwind/Bootstrap. With only a card component, filter bar, and page layout, a framework adds weight       without value. Hand-written CSS lets us precisely match the brand and shows genuine styling competence.",
+                  "author": "architect",
+                  "date": "2025-02-10"
+                },
+                {
+                  "text": "Contrast check: Primary #532494 on white = 9.2:1 (AAA). Red #E02985 on white = 4.6:1 (AA). Secondary #F72585 on white = 3.8:1 — use   only for large text/decorative, not body text.",
+                  "author": "architect",
+                  "date": "2025-02-10"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-1",
+      "name": "Data Layer",
+      "description": "Build the data model and feed loader to consume and represent the Happity classes JSON feed.",
+      "epics": [
+        {
+          "id": "epic-1.1",
+          "name": "Activity Model & Feed Loader",
+          "tickets": [
+            {
+              "id": "1.1.1",
+              "status": "todo",
+              "title": "Create Activity model with ActiveModel::Model",
+              "description": "Create a plain Ruby class (app/models/activity.rb) using ActiveModel::Model to represent a single class listing. This wraps the    JSON attributes and provides convenience methods for display (age range text, next session date, availability status). No ActiveRecord — the data source is a    JSON feed, not a database.",
+              "technicalStrategy": "Include ActiveModel::Model and ActiveModel::Attributes. Define all attributes matching the JSON schema (class_name,          provider_name, venue_name, venue_address, usual_day, start_time, end_time, dates_running, price, category, provider_member, bookable, class_capacity,            spaces_available, min_age, max_age, class_image). Add computed methods: age_range_text, next_date, fully_booked?, free?.",
+              "stack": [
+                "Ruby",
+                "ActiveModel"
+              ],
+              "acceptanceCriteria": [
+                "Activity can be instantiated from a JSON hash",
+                "age_range_text returns human-readable age range (e.g. '3-12 months')",
+                "next_date returns the nearest future date from dates_running",
+                "fully_booked? and free? work correctly",
+                "All JSON fields accessible as attributes"
+              ],
+              "dependencies": [
+                "0.1.1"
+              ],
+              "estimatedCredits": null,
+              "comments": [
+                {
+                  "text": "Decision: ActiveModel::Model instead of ActiveRecord. We're loading from a JSON feed, not a relational database. This shows we        understand when NOT to use ActiveRecord — an important Rails skill. If scaling: 'add a rake task to upsert into Postgres, switch to ActiveRecord scopes — a      straightforward refactor.'",
+                  "author": "architect",
+                  "date": "2025-02-10"
+                }
+              ]
+            },
+            {
+              "id": "1.1.2",
+              "status": "todo",
+              "title": "Create Feed model to load and parse JSON",
+              "description": "Create a model (app/models/feed.rb) that reads the local classes.json file, parses it, and returns an array of Activity objects.   Cache the result in a class-level instance variable to avoid re-reading the file on every request. Store the JSON feed locally in lib/data/classes.json.",
+              "technicalStrategy": "Feed.all reads and parses lib/data/classes.json, maps each hash to Activity.new(attrs), and memoizes with @activities. Add   Feed.reload! for cache busting in tests. Also add Feed.categories to return unique sorted category names (used by filter dropdowns).",
+              "stack": [
+                "Ruby",
+                "JSON"
+              ],
+              "acceptanceCriteria": [
+                "Feed.all returns array of 20 Activity objects",
+                "Results are memoized (file read once per boot)",
+                "Feed.reload! clears the cache",
+                "Feed.categories returns sorted unique category list",
+                "Local JSON file committed to lib/data/classes.json"
+              ],
+              "dependencies": [
+                "1.1.1"
+              ],
+              "estimatedCredits": null,
+              "comments": [
+                {
+                  "text": "Decision: Local JSON file rather than HTTP fetch. The feed URL is a GitHub blob page, not a raw API endpoint. Storing locally         ensures the app works offline and avoids network dependency during review. In production, this would be an HTTP client with caching.",
+                  "author": "architect",
+                  "date": "2025-02-10"
+                }
+              ]
+            },
+            {
+              "id": "1.1.3",
+              "status": "todo",
+              "title": "Create display helper methods",
+              "description": "Add an ActivitiesHelper with methods for formatting class data for display: formatted price (£12.00 or 'Free'), age range in       friendly terms, time formatting, next session date display, and availability indicator text/colour.",
+              "technicalStrategy": "ActivitiesHelper with: format_price(activity) using number_to_currency with £ unit, format_age_range(activity) converting    months to a readable string, availability_badge(activity) returning HTML with colour-coded availability status (green for plenty, amber for few, red for fully   booked).",
+              "stack": [
+                "Ruby",
+                "Rails Helpers"
+              ],
+              "acceptanceCriteria": [
+                "Price displays as '£12.00' or 'Free'",
+                "Age range displays as human-friendly text",
+                "Availability shows spaces count with urgency colouring",
+                "All helpers are used in the card partial"
+              ],
+              "dependencies": [
+                "1.1.1"
+              ],
+              "estimatedCredits": null,
+              "comments": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-2",
+      "name": "Class Listings UI",
+      "description": "Build the mobile-first class listings page with responsive card grid, following the Happity wireframe and brand guidelines.",
+      "epics": [
+        {
+          "id": "epic-2.1",
+          "name": "Page Structure & Routing",
+          "tickets": [
+            {
+              "id": "2.1.1",
+              "status": "todo",
+              "title": "Create ActivitiesController and root route",
+              "description": "Create an ActivitiesController with an index action that loads all classes via Feed.all and assigns them to @activities.           Configure the root route to activities#index. Single route — this is all the app needs.",
+              "technicalStrategy": "ActivitiesController#index calls Feed.all, assigns to @activities. routes.rb: resources :activities, only: [:index] and      root 'activities#index'.",
+              "stack": [
+                "Rails Controllers",
+                "Rails Routing"
+              ],
+              "acceptanceCriteria": [
+                "GET / renders the activities index page",
+                "GET /activities renders the same page",
+                "@activities contains all 20 Activity objects",
+                "Page renders without errors"
+              ],
+              "dependencies": [
+                "1.1.2"
+              ],
+              "estimatedCredits": null,
+              "comments": []
+            },
+            {
+              "id": "2.1.2",
+              "status": "todo",
+              "title": "Build mobile-first page layout",
+              "description": "Create the application layout with viewport meta tag, brand font, and page structure. Build the activities/index.html.erb with a   header ('Classes in your area'), a results grid area, and semantic HTML. Mobile-first: single column by default, responsive breakpoints for tablet (2-col) and   desktop (3-col).",
+              "technicalStrategy": "Layout: viewport meta tag, system font stack (no external fonts to load). Page structure: <main> wrapping content, <header>   with h1, <section> for results. CSS Grid for the card layout with grid-template-columns: 1fr default, repeat(2, 1fr) at 768px, repeat(3, 1fr) at 1024px. Use    gap for spacing.",
+              "stack": [
+                "HTML5",
+                "CSS Grid",
+                "ERB"
+              ],
+              "acceptanceCriteria": [
+                "Page has 'Classes in your area' heading",
+                "Mobile (375px): single column card layout",
+                "Tablet (768px): two column grid",
+                "Desktop (1024px): three column grid",
+                "Semantic HTML structure (main, header, section, article)"
+              ],
+              "dependencies": [
+                "0.1.2",
+                "2.1.1"
+              ],
+              "estimatedCredits": null,
+              "comments": []
+            }
+          ]
+        },
+        {
+          "id": "epic-2.2",
+          "name": "Class Card Component",
+          "tickets": [
+            {
+              "id": "2.2.1",
+              "status": "todo",
+              "title": "Build class card partial with all relevant information",
+              "description": "Create _card.html.erb partial rendering each class as an <article> element. Display: class image (lazy loaded), category badge,    class name (h2), provider name (with member badge if applicable), venue name + address, day/time/next date, price, and availability. Follow the wireframe        structure but enhance with images and badges.",
+              "technicalStrategy": "Use <article> with aria-label for each card. Image with loading='lazy', explicit width/height to prevent layout shift,       object-fit: cover. Category badge overlaid on image. Description list <dl> for structured data (when, where, ages). Provider member badge using inline SVG       checkmark. Price prominent in card footer.",
+              "stack": [
+                "HTML5",
+                "ERB",
+                "CSS"
+              ],
+              "acceptanceCriteria": [
+                "Card shows: image, category, name, provider, venue, day/time, next date, price, availability",
+                "Images lazy load with explicit dimensions",
+                "Provider member badge visible for member providers",
+                "Card uses semantic <article> element",
+                "All text is readable and well-hierarchied"
+              ],
+              "dependencies": [
+                "2.1.2",
+                "1.1.3"
+              ],
+              "estimatedCredits": null,
+              "comments": [
+                {
+                  "text": "The wireframe shows: class name, provider name, venue name/address, day/time/next date, price, and a 'More Info' button. We enhance   this with the class image and category badge since the data includes them and they help parents scan quickly.",
+                  "author": "architect",
+                  "date": "2025-02-10"
+                }
+              ]
+            },
+            {
+              "id": "2.2.2",
+              "status": "todo",
+              "title": "Style cards with Happity brand and responsive design",
+              "description": "Apply full CSS styling to the class cards: white card with rounded corners and subtle shadow, brand purple for headings and        accents, pink/red for badges and urgency indicators. Ensure touch targets are 48px minimum. Fluid typography with clamp(). Responsive image handling.",
+              "stack": [
+                "CSS",
+                "Responsive Design"
+              ],
+              "acceptanceCriteria": [
+                "Cards have white background, rounded corners, subtle shadow",
+                "Brand colours applied consistently",
+                "Touch targets minimum 48px (WCAG)",
+                "Cards look good at all breakpoints (375px, 768px, 1024px)",
+                "Images responsive with aspect-ratio maintained"
+              ],
+              "dependencies": [
+                "2.2.1"
+              ],
+              "estimatedCredits": null,
+              "comments": []
+            },
+            {
+              "id": "2.2.3",
+              "status": "todo",
+              "title": "Add visual polish: availability urgency, booking state, next date",
+              "description": "Enhance cards with contextual UI: availability indicator with colour coding (green plenty, amber few, red fully booked), bookable   vs non-bookable state, 'Next: Mon 7 Jul' calculated from dates_running, and 'X spaces left' with urgency when low. These details show product thinking —        surfacing the information parents need to make a decision.",
+              "stack": [
+                "CSS",
+                "Ruby Helpers"
+              ],
+              "acceptanceCriteria": [
+                "Low availability (<=3 spaces) shows red/urgent styling",
+                "Fully booked classes show disabled/greyed state",
+                "Next session date calculated and displayed",
+                "Non-bookable classes have appropriate visual state",
+                "Availability count visible on each card"
+              ],
+              "dependencies": [
+                "2.2.2"
+              ],
+              "estimatedCredits": null,
+              "comments": [
+                {
+                  "text": "Product thinking: parents scanning classes need to quickly see availability and next date. 'Only 4 spaces left!' creates natural      urgency. 'Next: Mon 7 Jul' is more useful than listing all dates.",
+                  "author": "architect",
+                  "date": "2025-02-10"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-3",
+      "name": "Filtering & Sorting",
+      "description": "Add filtering by category, age range, and price, plus sorting options. Server-side filtering via controller logic with Turbo Frames for    progressive enhancement.",
+      "epics": [
+        {
+          "id": "epic-3.1",
+          "name": "Filter & Sort Logic",
+          "tickets": [
+            {
+              "id": "3.1.1",
+              "status": "todo",
+              "title": "Add filter and sort logic to ActivitiesController",
+              "description": "Add private methods to ActivitiesController that filter and sort the activities array based on URL query params. Supports:         category (exact match), child_age (months — class min_age <= age <= max_age), max_price (at or below), and sort (price_asc, price_desc, day, name). Standard     MVC — the controller is the natural home for this request-handling logic.",
+              "technicalStrategy": "Private methods: filter_activities(activities) chains filter_by_category, filter_by_age, filter_by_price.                    sort_activities(activities) uses a case statement on params[:sort] to apply the right sort. The index action pipeline: Feed.all → filter_activities →            sort_activities → @activities. Also assign @categories = Feed.categories and @total_count = Feed.all.size. Filters as GET query params means URLs are shareable   — a parent can send a filtered link to their partner.",
+              "stack": [
+                "Ruby",
+                "Rails Controllers"
+              ],
+              "acceptanceCriteria": [
+                "GET /?category=Music+%26+Play returns only Music & Play classes",
+                "GET /?child_age=9 returns classes covering 9 months",
+                "GET /?max_price=12&sort=price_asc returns sorted filtered results",
+                "Blank/missing params return all classes (no filter applied)",
+                "Multiple filters compose correctly",
+                "URL params are preserved across filter changes",
+                "Filtered URLs are shareable/bookmarkable"
+              ],
+              "dependencies": [
+                "2.1.1",
+                "1.1.2"
+              ],
+              "estimatedCredits": null,
+              "comments": [
+                {
+                  "text": "Decision: Controller logic (standard MVC) over separate service objects. With 3 simple filters and 4 sort options, extracting to      services would be premature abstraction. The controller's private methods are testable via request specs and easy to follow. If complexity grew, extracting to   a service would be a straightforward refactor.",
+                  "author": "architect",
+                  "date": "2025-02-10"
+                },
+                {
+                  "text": "Decision: URL-based filtering over client-side state. Shareable URLs are a real UX benefit for parents coordinating. Also enables     browser history, bookmarks, and is naturally testable with Rails request specs.",
+                  "author": "architect",
+                  "date": "2025-02-10"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "epic-3.2",
+          "name": "Filter & Sort UI",
+          "tickets": [
+            {
+              "id": "3.2.1",
+              "status": "todo",
+              "title": "Build filter bar with Turbo Frame integration",
+              "description": "Create _filter_bar.html.erb with a form containing: category dropdown (populated from data), child's age number input, max price   number input, and sort dropdown. Form submits as GET to activities_path. Wrap the results grid in a <turbo-frame id='results'> and target it from the form —     only the results re-render on filter, not the whole page.",
+              "technicalStrategy": "form_with url: activities_path, method: :get, data: { turbo_frame: 'results' }. Category select populated from @categories   with include_blank 'All categories'. Age input with inputmode='numeric'. Price input with inputmode='decimal'. Wrap _results partial in turbo-frame tag.         Progressive enhancement: without JS, form does full page reload (still works).",
+              "stack": [
+                "Turbo Frames",
+                "ERB",
+                "HTML Forms"
+              ],
+              "acceptanceCriteria": [
+                "Filter bar displays above the class grid",
+                "Category dropdown lists all 11 categories from data",
+                "Age and price inputs accept numeric values",
+                "Sort dropdown offers Price low/high, Price high/low, Day, Name",
+                "Turbo Frame replaces only the results grid on submit",
+                "Form works without JavaScript (full page reload fallback)"
+              ],
+              "dependencies": [
+                "3.1.1",
+                "2.1.2"
+              ],
+              "estimatedCredits": null,
+              "comments": [
+                {
+                  "text": "Decision: Turbo Frames over purely client-side filtering. Server-side logic is testable in Ruby, works without JS (progressive        enhancement), and URLs update naturally. For 20 items the response is <50ms so there's no perceptible delay.",
+                  "author": "architect",
+                  "date": "2025-02-10"
+                },
+                {
+                  "text": "Update to use age as groups of months, rather than year as focused on baby and toddler development so years are too broad",
+                  "author": "user",
+                  "date": "2026-02-10"
+                }
+              ]
+            },
+            {
+              "id": "3.2.2",
+              "status": "todo",
+              "title": "Add Stimulus auto-submit controller",
+              "description": "Create a Stimulus controller that auto-submits the filter form when any select/input changes, removing the need for an explicit    'Apply' button. This is progressive enhancement: the submit button remains for non-JS users, but with JS the filters apply instantly on change.",
+              "technicalStrategy": "filter_controller.js with submit() method calling this.element.requestSubmit(). Wire to selects/inputs with                  data-action='change->filter#submit'. Debounce the number inputs (300ms) to avoid firing on every keystroke. Submit button gets data-filter-target='submit' and   is hidden via CSS when controller connects.",
+              "stack": [
+                "Stimulus",
+                "JavaScript"
+              ],
+              "acceptanceCriteria": [
+                "Selecting a category immediately filters results",
+                "Changing age/price input filters after brief debounce",
+                "Submit button hidden when JS is active",
+                "Submit button visible and functional without JS",
+                "No duplicate submissions during rapid interaction"
+              ],
+              "dependencies": [
+                "3.2.1"
+              ],
+              "estimatedCredits": null,
+              "comments": [
+                {
+                  "text": "This is elegant progressive enhancement. Without JS: form works via submit button. With JS: auto-submit on change. Demonstrates       understanding of both Stimulus and progressive enhancement principles.",
+                  "author": "architect",
+                  "date": "2025-02-10"
+                }
+              ]
+            },
+            {
+              "id": "3.2.3",
+              "status": "todo",
+              "title": "Add active filter indicators and results count",
+              "description": "Show users what filters are applied and how many results match. Display 'Showing X of Y classes' with aria-live='polite' so        screen readers announce changes. Show active filter chips below the filter bar with clear/remove buttons. Show an empty state message when no classes match.",
+              "technicalStrategy": "Results count div with aria-live='polite' inside the Turbo Frame (updates on each filter). Active filter chips: check which   params are present, render chip with param name and value + remove link that clears that param from the URL. Empty state: friendly message 'No classes match    your filters. Try broadening your search.' with a 'Clear all filters' link.",
+              "stack": [
+                "ERB",
+                "CSS",
+                "ARIA"
+              ],
+              "acceptanceCriteria": [
+                "Results count shows 'Showing X of 20 classes'",
+                "Count updates on filter change",
+                "Active filter chips show applied filters",
+                "Each chip has a remove button that clears that filter",
+                "'Clear all' link resets to unfiltered view",
+                "Empty state shown when no results match",
+                "Screen readers announce results count changes"
+              ],
+              "dependencies": [
+                "3.2.1"
+              ],
+              "estimatedCredits": null,
+              "comments": [
+                {
+                  "text": "UX detail: 'Showing 5 of 20 classes' tells the user that filters are narrowing results. Active filter chips make the applied state    visible and easy to modify. These details show product awareness.",
+                  "author": "architect",
+                  "date": "2025-02-10"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-4",
+      "name": "Testing & Accessibility",
+      "description": "Write focused RSpec tests for the critical paths and ensure basic accessibility compliance.",
+      "epics": [
+        {
+          "id": "epic-4.1",
+          "name": "RSpec Test Suite",
+          "tickets": [
+            {
+              "id": "4.1.1",
+              "status": "todo",
+              "title": "Model specs for Activity and Feed",
+              "description": "Write RSpec specs for the Activity model (computed methods: age_range_text, next_date, fully_booked?, free?) and Feed model        (loading, memoization, categories). These prove the data layer works correctly.",
+              "technicalStrategy": "spec/models/activity_spec.rb: test each computed method with known inputs. spec/models/feed_spec.rb: test Feed.all returns   correct count, Feed.categories returns sorted unique list, Feed.reload! clears cache.",
+              "stack": [
+                "RSpec",
+                "Ruby"
+              ],
+              "acceptanceCriteria": [
+                "Activity computed methods tested with edge cases",
+                "Feed.all returns expected Activity objects",
+                "Feed.categories returns sorted unique list",
+                "All specs pass with bundle exec rspec"
+              ],
+              "dependencies": [
+                "1.1.1",
+                "1.1.2"
+              ],
+              "estimatedCredits": null,
+              "comments": []
+            },
+            {
+              "id": "4.1.2",
+              "status": "todo",
+              "title": "Request specs for filtering and sorting",
+              "description": "Write RSpec request specs for ActivitiesController: index returns success, category filter works, age filter works, price filter   works, combined filters narrow correctly, sort changes order, Turbo Frame requests handled. These are the most important tests — they prove the full             filter/sort pipeline works end-to-end.",
+              "technicalStrategy": "spec/requests/activities_spec.rb: use describe/context blocks for each filter. Test: GET /activities returns 200 with all    cards, GET with category param returns subset, GET with child_age returns age-appropriate classes, combined params narrow correctly, sort=price_asc returns      lowest-price first. Use response.body assertions or parsed HTML checks.",
+              "stack": [
+                "RSpec",
+                "Rails Request Specs"
+              ],
+              "acceptanceCriteria": [
+                "Index returns 200 OK with all activities",
+                "Category filter returns only matching activities",
+                "Age filter returns age-appropriate activities",
+                "Price filter respects max_price param",
+                "Combined filters narrow correctly",
+                "Sort params change result order",
+                "Turbo Frame requests handled correctly"
+              ],
+              "dependencies": [
+                "3.1.1"
+              ],
+              "estimatedCredits": null,
+              "comments": [
+                {
+                  "text": "Decision: RSpec with expressive describe/context/it blocks. Request specs test the full stack (routing → controller → view) without   browser overhead. They're the sweet spot for testing filter logic that lives in the controller.",
+                  "author": "architect",
+                  "date": "2025-02-10"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "epic-4.2",
+          "name": "Accessibility & Polish",
+          "tickets": [
+            {
+              "id": "4.2.1",
+              "status": "todo",
+              "title": "Accessibility pass: semantic HTML, ARIA, keyboard navigation",
+              "description": "Ensure the page meets basic accessibility standards: semantic HTML (main, header, article, h1/h2 hierarchy, dl for structured      data), ARIA attributes (role=search on filter form, aria-label on cards, aria-live on results count), visible focus rings with brand colour, and                 keyboard-navigable interactive elements.",
+              "technicalStrategy": "Audit the markup: ensure no heading level skips (h1 for page, h2 for cards). Add role='search' and aria-label='Filter        classes' to filter form. Add aria-live='polite' to results count container. Custom focus-visible outline using brand secondary colour (3px solid). Ensure all    form inputs have associated labels. Test with keyboard tab-through.",
+              "stack": [
+                "HTML5",
+                "ARIA",
+                "CSS"
+              ],
+              "acceptanceCriteria": [
+                "No heading level skips in the DOM",
+                "Filter form has role=search and aria-label",
+                "Results count announced by screen readers on change",
+                "All interactive elements keyboard accessible",
+                "Visible focus rings on all focusable elements",
+                "All form inputs have associated <label> elements"
+              ],
+              "dependencies": [
+                "3.2.3"
+              ],
+              "estimatedCredits": null,
+              "comments": [
+                {
+                  "text": "Accessibility from the start, not bolted on. The semantic HTML in earlier tickets already does most of the work. This pass adds ARIA   attributes and verifies keyboard navigation.",
+                  "author": "architect",
+                  "date": "2025-02-10"
+                }
+              ]
+            },
+            {
+              "id": "4.2.2",
+              "status": "todo",
+              "title": "Final responsive polish and cross-device testing",
+              "description": "Final review pass on mobile Chrome DevTools at key breakpoints (375px, 768px, 1024px). Fix any overflow, text truncation, or       layout issues. Ensure the sticky filter bar works correctly on scroll. Verify images don't cause layout shift. Test with slow 3G throttling to verify lazy       loading works.",
+              "technicalStrategy": "Chrome DevTools device mode: test iPhone SE (375px), iPad (768px), laptop (1024px). Check for horizontal overflow, text      that gets cut off, buttons that are too small. Verify sticky filter bar doesn't overlap content. Test image lazy loading with network throttling. Fix any        issues found.",
+              "stack": [
+                "CSS",
+                "Chrome DevTools"
+              ],
+              "acceptanceCriteria": [
+                "No horizontal overflow at any breakpoint",
+                "All text readable without truncation issues",
+                "Sticky filter bar works correctly on scroll",
+                "Images lazy load without layout shift",
+                "Touch targets minimum 48px on mobile",
+                "Page usable on slow connections"
+              ],
+              "dependencies": [
+                "4.2.1"
+              ],
+              "estimatedCredits": null,
+              "comments": [
+                {
+                  "text": "The brief says 'Your application will be reviewed on mobile, on an up-to-date version of Chrome.' This final pass ensures we're       confident in the mobile experience.",
+                  "author": "architect",
+                  "date": "2025-02-10"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
