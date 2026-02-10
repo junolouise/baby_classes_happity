@@ -1,0 +1,27 @@
+# Ruby / Rails
+/.bundle
+/vendor/bundle
+/log/*
+/tmp/*
+/storage/*
+/db/*.sqlite3
+/db/*.sqlite3-*
+!/log/.keep
+!/tmp/.keep
+!/storage/.keep
+
+# OS
+.DS_Store
+*.swp
+*.swo
+
+# Environment
+.env
+.env.*
+
+# Node (if ever added)
+/node_modules
+
+# IDE
+.idea/
+.vscode/
