@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xargs:*)",
+      "Bash(ruby:*)",
+      "Bash(rails --version:*)",
+      "Bash(node --version:*)",
+      "Bash(gem list:*)",
+      "Bash(brew list:*)",
+      "Bash(source:*)",
+      "Bash(gem install:*)",
+      "Bash(xcode-select:*)",
+      "Bash(xcrun:*)",
+      "Bash(clang:*)",
+      "Bash(CFLAGS=\"-UHAVE_STDCKDINT_H\" gem install:*)",
+      "Bash(curl:*)",
+      "Bash(python3:*)",
+      "Bash(rbenv local:*)",
+      "Bash(rails new:*)",
+      "Bash(bundle install:*)",
+      "Bash(bin/rails generate:*)",
+      "Bash(bundle exec rspec:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
+    ]
+  }
+}

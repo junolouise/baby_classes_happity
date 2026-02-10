@@ -26,8 +26,8 @@
               "id": "0.1.1",
               "status": "todo",
               "title": "Initialize Rails 7.2 application with minimal configuration",
-              "description": "Create a new Rails 7.2 app inside the poppy directory using appropriate --skip flags to exclude unused components (Action Mailer, Action Mailbox, Action Text, Active Job, Active Storage, Action Cable, jbuilder). Keep importmaps for JS. This demonstrates intentional tool selection — we know what each Rails component does and only include what we need.",
-              "technicalStrategy": "Run `rails new . --skip-action-mailer --skip-action-mailbox --skip-action-text --skip-active-job --skip-active-storage --skip-action-cable --skip-jbuilder` from the poppy directory. The dot creates the app in-place. Ensure .ruby-version is set to 3.3.x for rbenv. Add rspec-rails to the Gemfile and run `rails generate rspec:install`.",
+              "description": "Create a new Rails 7.2 app inside the baby_classes_happity directory using appropriate --skip flags to exclude unused components (Action Mailer, Action Mailbox, Action Text, Active Job, Active Storage, Action Cable, jbuilder). Keep importmaps for JS. This demonstrates intentional tool selection — we know what each Rails component does and only include what we need.",
+              "technicalStrategy": "Run `rails new . --skip-action-mailer --skip-action-mailbox --skip-action-text --skip-active-job --skip-active-storage --skip-action-cable --skip-jbuilder` from the baby_classes_happity directory. The dot creates the app in-place. Ensure .ruby-version is set to 3.3.x for rbenv. Add rspec-rails to the Gemfile and run `rails generate rspec:install`.",
               "stack": [
                 "Ruby 3.3",
                 "Rails 7.2",

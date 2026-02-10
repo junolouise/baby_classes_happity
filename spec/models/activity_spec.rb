@@ -10,7 +10,7 @@ RSpec.describe Activity do
       usual_day: "Monday",
       start_time: "10:00",
       end_time: "11:00",
-      dates_running: ["2025-07-07", "2025-07-14", "2025-07-21", "2025-07-28"],
+      dates_running: [ "2025-07-07", "2025-07-14", "2025-07-21", "2025-07-28" ],
       price: 12.0,
       category: "Sensory & Movement",
       provider_member: true,

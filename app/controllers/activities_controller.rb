@@ -1,4 +1,14 @@
 class ActivitiesController < ApplicationController
+  AGE_RANGES = {
+    "0-6" => [ 0, 6 ],
+    "6-12" => [ 6, 12 ],
+    "12-24" => [ 12, 24 ],
+    "24-36" => [ 24, 36 ],
+    "36-48" => [ 36, 48 ],
+    "48-60" => [ 48, 60 ],
+    "60+" => [ 60, Float::INFINITY ]
+  }.freeze
+
   def index
     @total_count = Feed.all.size
     @categories = Feed.categories
@@ -21,10 +31,10 @@ class ActivitiesController < ApplicationController
   end
 
   def filter_by_age(activities)
-    return activities if params[:child_age].blank?
+    return activities if params[:age_range].blank?
 
-    age = params[:child_age].to_i
-    activities.select { |a| a.min_age <= age && age <= a.max_age }
+    min_age, max_age = parse_age_range(params[:age_range])
+    activities.select { |a| age_ranges_overlap?(a.min_age, a.max_age, min_age, max_age) }
   end
 
   def filter_by_price(activities)
@@ -47,5 +57,13 @@ class ActivitiesController < ApplicationController
     else
       activities
     end
+  end
+
+  def parse_age_range(range)
+    AGE_RANGES[range] || [ 0, Float::INFINITY ]
+  end
+
+  def age_ranges_overlap?(activity_min, activity_max, filter_min, filter_max)
+    activity_min <= filter_max && activity_max >= filter_min
   end
 end

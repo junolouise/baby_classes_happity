@@ -9,11 +9,19 @@
       </div>
 
       <div class="filter-field">
-        <%= label_tag :child_age, "Child's age (months)" %>
-        <%= number_field_tag :child_age, params[:child_age],
-              min: 0, max: 60, placeholder: "e.g. 9",
-              inputmode: "numeric",
-              data: { action: "input->filter#debounceSubmit" } %>
+        <%= label_tag :age_range, "Child's age range" %>
+        <%= select_tag :age_range,
+              options_for_select([
+                ["All ages", ""],
+                ["0-6 months", "0-6"],
+                ["6-12 months", "6-12"],
+                ["1-2 years", "12-24"],
+                ["2-3 years", "24-36"],
+                ["3-4 years", "36-48"],
+                ["4-5 years", "48-60"],
+                ["5+ years", "60+"]
+              ], params[:age_range]),
+              data: { action: "change->filter#submit" } %>
       </div>
 
       <div class="filter-field">
@@ -43,7 +51,7 @@
     </div>
   <% end %>
 
-  <% if params[:category].present? || params[:child_age].present? || params[:max_price].present? %>
+  <% if params[:category].present? || params[:age_range].present? || params[:max_price].present? %>
     <div class="active-filters">
       <span class="active-filters__label">Active filters:</span>
       <% if params[:category].present? %>
@@ -51,9 +59,9 @@
           <%= params[:category] %> <span aria-hidden="true">&times;</span>
         <% end %>
       <% end %>
-      <% if params[:child_age].present? %>
-        <%= link_to activities_path(request.query_parameters.except("child_age")), class: "filter-chip" do %>
-          Age: <%= params[:child_age] %> months <span aria-hidden="true">&times;</span>
+      <% if params[:age_range].present? %>
+        <%= link_to activities_path(request.query_parameters.except("age_range")), class: "filter-chip" do %>
+          Age: <%= age_range_display(params[:age_range]) %> <span aria-hidden="true">&times;</span>
         <% end %>
       <% end %>
       <% if params[:max_price].present? %>

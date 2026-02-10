@@ -2,7 +2,7 @@
 require "fileutils"
 
 APP_ROOT = File.expand_path("..", __dir__)
-APP_NAME = "poppy"
+APP_NAME = "baby_classes_happity"
 
 def system!(*args)
   system(*args, exception: true)

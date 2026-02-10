@@ -1,4 +1,14 @@
 module ActivitiesHelper
+  AGE_RANGES = {
+    "0-6" => "0-6 months",
+    "6-12" => "6-12 months", 
+    "12-24" => "1-2 years",
+    "24-36" => "2-3 years",
+    "36-48" => "3-4 years",
+    "48-60" => "4-5 years",
+    "60+" => "5+ years"
+  }.freeze
+
   def format_price(activity)
     if activity.free?
       "Free"
@@ -30,5 +40,9 @@ module ActivitiesHelper
         tag.path(fill_rule: "evenodd", d: "M16.403 12.652a3 3 0 000-5.304 3 3 0 00-3.75-3.751 3 3 0 00-5.305 0 3 3 0 00-3.751 3.75 3 3 0 000 5.305 3 3 0 003.75 3.751 3 3 0 005.305 0 3 3 0 003.751-3.75zm-2.546-4.46a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z", clip_rule: "evenodd")
       end + " Verified"
     end
+  end
+
+  def age_range_display(range)
+    AGE_RANGES[range] || range
   end
 end

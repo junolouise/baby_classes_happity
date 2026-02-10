@@ -36,12 +36,37 @@ RSpec.describe "Activities", type: :request do
   end
 
   describe "age filter" do
-    it "filters by child age in months" do
-      get activities_path(child_age: "9")
+    it "filters by age range 0-6 months" do
+      get activities_path(age_range: "0-6")
       body = response.body
       expect(body).to include("Baby Sensory Play")
-      expect(body).to include("Baby Sign Language")
+      expect(body).to include("Baby Massage &amp; Wellbeing")
       expect(body).not_to include("Preschool Science &amp; Discovery")
+    end
+
+    it "filters by age range 6-12 months" do
+      get activities_path(age_range: "6-12")
+      body = response.body
+      expect(body).to include("Baby Sign Language")
+      expect(body).to include("Baby Music &amp; Sensory")
+      expect(body).not_to include("Preschool Art &amp; Creativity")
+    end
+
+    it "filters by age range 1-2 years" do
+      get activities_path(age_range: "12-24")
+      body = response.body
+      expect(body).to include("Toddler Music &amp; Movement")
+      expect(body).to include("Toddler Social Playgroup")
+      expect(body).to include("Baby Sensory Play") # Overlaps at 12 months
+      expect(body).not_to include("Preschool Art &amp; Creativity")
+    end
+
+    it "filters by age range 5+ years" do
+      get activities_path(age_range: "60+")
+      body = response.body
+      expect(body).to include("Preschool Science &amp; Discovery")
+      expect(body).to include("Preschool Outdoor Art")
+      expect(body).not_to include("Baby Sensory Play")
     end
   end
 
