@@ -1,0 +1,422 @@
+/*
+ *= require_self
+ */
+
+/* ========================================
+   Design Tokens
+   ======================================== */
+
+:root {
+  --color-dark-purple: #64358C;
+  --color-primary: #532494;
+  --color-red: #E02985;
+  --color-secondary: #F72585;
+
+  --color-white: #ffffff;
+  --color-bg: #f8f7fa;
+  --color-text: #1a1a2e;
+  --color-text-muted: #5a5a6e;
+  --color-border: #e2e0e8;
+
+  --color-available: #16a34a;
+  --color-low: #ea580c;
+  --color-full: #dc2626;
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+
+  --radius: 0.75rem;
+  --radius-sm: 0.375rem;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ========================================
+   Reset & Base
+   ======================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+dl, dd, p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+/* ========================================
+   Page Layout
+   ======================================== */
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-md);
+}
+
+.page-header {
+  padding: var(--space-lg) 0;
+}
+
+.page-header h1 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  color: var(--color-dark-purple);
+}
+
+/* ========================================
+   Filter Bar
+   ======================================== */
+
+.filter-bar {
+  background: var(--color-white);
+  border-radius: var(--radius);
+  padding: var(--space-md);
+  margin-bottom: var(--space-lg);
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.filter-bar__fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-sm);
+}
+
+@media (min-width: 768px) {
+  .filter-bar__fields {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.filter-field label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.filter-field select,
+.filter-field input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  font-family: var(--font-sans);
+  background: var(--color-white);
+  color: var(--color-text);
+  min-height: 44px;
+}
+
+.filter-field select:focus,
+.filter-field input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(83, 36, 148, 0.15);
+}
+
+.filter-bar__actions {
+  margin-top: var(--space-sm);
+}
+
+/* ========================================
+   Active Filters
+   ======================================== */
+
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.active-filters__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0.25rem 0.75rem;
+  background: #f0ecf5;
+  color: var(--color-primary);
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  min-height: 32px;
+}
+
+.filter-chip:hover {
+  background: #e4dcf0;
+}
+
+.filter-chip--clear {
+  background: none;
+  color: var(--color-red);
+  text-decoration: underline;
+}
+
+/* ========================================
+   Results Meta
+   ======================================== */
+
+.results-meta {
+  padding: var(--space-sm) 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+/* ========================================
+   Class Grid
+   ======================================== */
+
+.class-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-lg);
+}
+
+@media (min-width: 768px) {
+  .class-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .class-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ========================================
+   Class Card
+   ======================================== */
+
+.class-card {
+  background: var(--color-white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.2s ease;
+}
+
+.class-card:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.class-card--booked {
+  opacity: 0.7;
+}
+
+.class-card__image {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #e9e4f0;
+}
+
+.class-card__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.class-card__category {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  background: var(--color-primary);
+  color: var(--color-white);
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.class-card__body {
+  padding: var(--space-md);
+  flex: 1;
+}
+
+.class-card__title {
+  font-size: 1.0625rem;
+  color: var(--color-dark-purple);
+  margin-bottom: var(--space-xs);
+}
+
+.class-card__provider {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+}
+
+.member-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.class-card__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.class-card__detail {
+  display: flex;
+  gap: var(--space-sm);
+  font-size: 0.8125rem;
+}
+
+.class-card__detail dt {
+  font-weight: 600;
+  color: var(--color-text-muted);
+  min-width: 5.5rem;
+  flex-shrink: 0;
+}
+
+.class-card__detail dd {
+  color: var(--color-text);
+}
+
+.class-card__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.class-card__price {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-dark-purple);
+}
+
+/* ========================================
+   Badges
+   ======================================== */
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+}
+
+.badge--available {
+  color: var(--color-available);
+  background: #f0fdf4;
+}
+
+.badge--low {
+  color: var(--color-low);
+  background: #fff7ed;
+}
+
+.badge--full {
+  color: var(--color-full);
+  background: #fef2f2;
+}
+
+/* ========================================
+   Buttons
+   ======================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  min-height: 48px;
+}
+
+.btn--primary {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.btn--primary:hover {
+  background: var(--color-dark-purple);
+}
+
+/* ========================================
+   Empty State
+   ======================================== */
+
+.empty-state {
+  text-align: center;
+  padding: var(--space-2xl) var(--space-md);
+}
+
+.empty-state h2 {
+  color: var(--color-dark-purple);
+  margin-bottom: var(--space-sm);
+}
+
+.empty-state p {
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-lg);
+}
