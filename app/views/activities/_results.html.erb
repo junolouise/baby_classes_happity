@@ -1,0 +1,17 @@
+<div class="results-meta" aria-live="polite">
+  <p>Showing <strong><%= @activities.size %></strong> of <strong><%= @total_count %></strong> classes</p>
+</div>
+
+<% if @activities.any? %>
+  <section class="class-grid" aria-label="Class listings">
+    <% @activities.each do |activity| %>
+      <%= render "card", activity: activity %>
+    <% end %>
+  </section>
+<% else %>
+  <div class="empty-state">
+    <h2>No classes match your filters</h2>
+    <p>Try broadening your search or clearing some filters.</p>
+    <%= link_to "Clear all filters", activities_path, class: "btn btn--primary" %>
+  </div>
+<% end %>

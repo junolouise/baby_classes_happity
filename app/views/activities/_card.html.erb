@@ -1,0 +1,43 @@
+<article class="class-card <%= 'class-card--booked' if activity.fully_booked? %>" aria-label="<%= activity.class_name %>">
+  <div class="class-card__image">
+    <%= image_tag activity.class_image,
+          alt: activity.class_name,
+          loading: "lazy",
+          width: 400,
+          height: 250 %>
+    <span class="class-card__category"><%= activity.category %></span>
+  </div>
+
+  <div class="class-card__body">
+    <h2 class="class-card__title"><%= activity.class_name %></h2>
+
+    <p class="class-card__provider">
+      <%= activity.provider_name %>
+      <%= member_badge if activity.provider_member %>
+    </p>
+
+    <dl class="class-card__details">
+      <div class="class-card__detail">
+        <dt>When</dt>
+        <dd><%= activity.usual_day %>s, <%= activity.start_time %> &ndash; <%= activity.end_time %></dd>
+      </div>
+      <div class="class-card__detail">
+        <dt>Next session</dt>
+        <dd><%= format_next_date(activity) %></dd>
+      </div>
+      <div class="class-card__detail">
+        <dt>Where</dt>
+        <dd><%= activity.venue_name %>, <%= activity.venue_address %></dd>
+      </div>
+      <div class="class-card__detail">
+        <dt>Ages</dt>
+        <dd><%= activity.age_range_text %></dd>
+      </div>
+    </dl>
+  </div>
+
+  <footer class="class-card__footer">
+    <span class="class-card__price"><%= format_price(activity) %></span>
+    <%= availability_badge(activity) %>
+  </footer>
+</article>

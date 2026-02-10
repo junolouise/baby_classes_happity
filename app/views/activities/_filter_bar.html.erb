@@ -1,0 +1,67 @@
+<section class="filter-bar" data-controller="filter">
+  <%= form_with url: activities_path, method: :get, data: { turbo_frame: "results", filter_target: "form" }, role: "search", aria: { label: "Filter classes" } do |f| %>
+    <div class="filter-bar__fields">
+      <div class="filter-field">
+        <%= label_tag :category, "Category" %>
+        <%= select_tag :category,
+              options_for_select([["All categories", ""]] + @categories.map { |c| [c, c] }, params[:category]),
+              data: { action: "change->filter#submit" } %>
+      </div>
+
+      <div class="filter-field">
+        <%= label_tag :child_age, "Child's age (months)" %>
+        <%= number_field_tag :child_age, params[:child_age],
+              min: 0, max: 60, placeholder: "e.g. 9",
+              inputmode: "numeric",
+              data: { action: "input->filter#debounceSubmit" } %>
+      </div>
+
+      <div class="filter-field">
+        <%= label_tag :max_price, "Max price (\u00A3)" %>
+        <%= number_field_tag :max_price, params[:max_price],
+              min: 0, step: 0.5, placeholder: "e.g. 15",
+              inputmode: "decimal",
+              data: { action: "input->filter#debounceSubmit" } %>
+      </div>
+
+      <div class="filter-field">
+        <%= label_tag :sort, "Sort by" %>
+        <%= select_tag :sort,
+              options_for_select([
+                ["Default", ""],
+                ["Price (low to high)", "price_asc"],
+                ["Price (high to low)", "price_desc"],
+                ["Day of week", "day"],
+                ["Name (A-Z)", "name"]
+              ], params[:sort]),
+              data: { action: "change->filter#submit" } %>
+      </div>
+    </div>
+
+    <div class="filter-bar__actions" data-filter-target="submit">
+      <%= submit_tag "Apply filters", class: "btn btn--primary" %>
+    </div>
+  <% end %>
+
+  <% if params[:category].present? || params[:child_age].present? || params[:max_price].present? %>
+    <div class="active-filters">
+      <span class="active-filters__label">Active filters:</span>
+      <% if params[:category].present? %>
+        <%= link_to activities_path(request.query_parameters.except("category")), class: "filter-chip" do %>
+          <%= params[:category] %> <span aria-hidden="true">&times;</span>
+        <% end %>
+      <% end %>
+      <% if params[:child_age].present? %>
+        <%= link_to activities_path(request.query_parameters.except("child_age")), class: "filter-chip" do %>
+          Age: <%= params[:child_age] %> months <span aria-hidden="true">&times;</span>
+        <% end %>
+      <% end %>
+      <% if params[:max_price].present? %>
+        <%= link_to activities_path(request.query_parameters.except("max_price")), class: "filter-chip" do %>
+          Max: &pound;<%= params[:max_price] %> <span aria-hidden="true">&times;</span>
+        <% end %>
+      <% end %>
+      <%= link_to "Clear all", activities_path(sort: params[:sort].presence), class: "filter-chip filter-chip--clear" %>
+    </div>
+  <% end %>
+</section>
